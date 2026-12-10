@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS users(username text PRIMARY KEY, pass_hash text NOT NULL, role text NOT NULL CHECK(role IN('Admin','Staf')), gudang_id text);
+CREATE TABLE IF NOT EXISTS gudang(id text PRIMARY KEY, nama text NOT NULL, wo boolean NOT NULL DEFAULT false);
+CREATE TABLE IF NOT EXISTS kategori(nama text PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS barang(id text PRIMARY KEY, sku text UNIQUE NOT NULL, nama text NOT NULL, kat text NOT NULL, unit text NOT NULL DEFAULT 'pcs', min numeric NOT NULL DEFAULT 0, harga numeric NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS stok(barang_id text NOT NULL REFERENCES barang(id) ON DELETE CASCADE, gudang_id text NOT NULL REFERENCES gudang(id), qty numeric NOT NULL DEFAULT 0 CHECK(qty>=0), PRIMARY KEY(barang_id,gudang_id));
+CREATE TABLE IF NOT EXISTS trx(id text PRIMARY KEY, tgl text NOT NULL, tipe text NOT NULL, barang_id text NOT NULL REFERENCES barang(id), asal text, tujuan text, qty numeric NOT NULL, alasan text, catatan text, oleh text);
+CREATE TABLE IF NOT EXISTS req(id text PRIMARY KEY, tgl text NOT NULL, barang_id text NOT NULL REFERENCES barang(id), gudang_id text NOT NULL, qty numeric NOT NULL CHECK(qty>0), catatan text, status text NOT NULL DEFAULT 'pending', catatan_tolak text, oleh text);
+CREATE TABLE IF NOT EXISTS resep(id text PRIMARY KEY, nama text NOT NULL, hasil numeric NOT NULL DEFAULT 1, items jsonb NOT NULL DEFAULT '[]');
+CREATE TABLE IF NOT EXISTS opname(id text PRIMARY KEY, tgl text NOT NULL, gudang_id text NOT NULL, barang_id text NOT NULL, sistem numeric, fisik numeric, selisih numeric, oleh text);
+CREATE INDEX IF NOT EXISTS trx_tgl ON trx(tgl);

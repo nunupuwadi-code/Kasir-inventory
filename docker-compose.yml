@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: inventoryku
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: inventoryku
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inventoryku"]
+      interval: 5s
+      retries: 10
+  app:
+    build: .
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://inventoryku:${DB_PASSWORD}@db:5432/inventoryku
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      TZ_OFFSET_HOURS: 7
+    ports:
+      - "3000:3000"
+volumes:
+  dbdata:
